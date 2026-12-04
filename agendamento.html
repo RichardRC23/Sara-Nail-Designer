@@ -142,8 +142,9 @@
               </select><span class="servico-select-seta" aria-hidden="true">⌄</span></div>
               <div class="data-horario">
                 <div><label for="appointmentDate">Data desejada</label><input id="appointmentDate" name="date" type="date" required></div>
-                <div><label for="appointmentTime">Horário desejado</label><input id="appointmentTime" name="time" type="time" required></div>
+                <div><label for="appointmentTime">Horário desejado</label><select id="appointmentTime" name="time" aria-describedby="scheduleHelp" required><option value="">Escolha uma data primeiro</option></select></div>
               </div>
+              <p class="nota-privacidade" id="scheduleHelp">Peça seu horário com até 7 dias de antecedência. Segunda a sexta às 07h. Domingo às 07h, 11h e 15h. Horários de Brasília, sujeitos à confirmação da Sara.</p>
               <label for="appointmentNotes">Observação <span class="opcional">(opcional)</span></label>
               <textarea id="appointmentNotes" name="notes" rows="3" maxlength="1000" placeholder="Se quiser, informe extras como remoção, encapsulada ou pedraria"></textarea>
               <p class="nota-privacidade">Não inclua dados pessoais sensíveis nas observações. O horário só fica confirmado após o retorno da Sara.</p>

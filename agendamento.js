@@ -73,11 +73,41 @@ const setAuthMode = (mode) => {
 document.querySelector('#loginTab').addEventListener('click', () => setAuthMode('login'));
 document.querySelector('#signupTab').addEventListener('click', () => setAuthMode('signup'));
 
-const configureDateMinimum = () => {
-  const now = new Date();
-  const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  document.querySelector('#appointmentDate').min = localDate;
+const rioClock = (now = new Date()) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(now).map(({ type, value }) => [type, value]));
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
 };
+const offeredTimes = (date) => {
+  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+  if (weekday === 6) return [];
+  return weekday === 0 ? ['07:00', '11:00', '15:00'] : ['07:00'];
+};
+const availableRequestTimes = (date, clock = rioClock()) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
+  return offeredTimes(date).filter((time) => date !== clock.date || time > clock.time);
+};
+const configureDateMinimum = () => {
+  const clock = rioClock();
+  const dateInput = document.querySelector('#appointmentDate');
+  const lastDate = new Date(`${clock.date}T12:00:00Z`);
+  lastDate.setUTCDate(lastDate.getUTCDate() + 7);
+  dateInput.min = clock.date;
+  dateInput.max = lastDate.toISOString().slice(0, 10);
+  const timeInput = document.querySelector('#appointmentTime');
+  const previousTime = timeInput.value;
+  timeInput.replaceChildren(new Option('Escolha uma data primeiro', ''));
+  if (dateInput.value >= dateInput.min && dateInput.value <= dateInput.max) {
+    const times = availableRequestTimes(dateInput.value, clock);
+    timeInput.replaceChildren(new Option(times.length ? 'Escolha um horário' : 'Sem horários para esta data', ''));
+    times.forEach((time) => timeInput.add(new Option(time, time)));
+    if (times.includes(previousTime)) timeInput.value = previousTime;
+  }
+};
+document.querySelector('#appointmentDate').addEventListener('change', configureDateMinimum);
+document.querySelector('#appointmentDate').addEventListener('focus', configureDateMinimum);
 
 const serviceFromQuery = new Map([
   ['gel', 'Esmaltação em gel'],
@@ -567,8 +597,13 @@ document.querySelector('#appointmentForm').addEventListener('submit', async (eve
   const values = new FormData(form);
   const requestedDate = String(values.get('date'));
   configureDateMinimum();
-  if (requestedDate < document.querySelector('#appointmentDate').min) {
-    showMessage(appointmentStatus, 'Escolha uma data de hoje em diante.');
+  const dateInput = document.querySelector('#appointmentDate');
+  if (!requestedDate || requestedDate < dateInput.min || requestedDate > dateInput.max) {
+    showMessage(appointmentStatus, 'Escolha uma data entre hoje e os próximos 7 dias.');
+    return;
+  }
+  if (!availableRequestTimes(requestedDate).includes(String(values.get('time')))) {
+    showMessage(appointmentStatus, 'Escolha um dos horários oferecidos. Horários que já passaram não podem ser solicitados.');
     return;
   }
 

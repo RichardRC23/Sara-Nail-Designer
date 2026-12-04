@@ -19,7 +19,7 @@ create table if not exists public.appointments (
     'Nail art personalizada',
     'Alongamento'
   )),
-  requested_date date not null check (requested_date >= current_date),
+  requested_date date not null,
   requested_time time not null,
   notes text not null default '' check (char_length(notes) <= 1000),
   status text not null default 'requested' check (status in ('requested', 'confirmed', 'cancelled')),
@@ -78,6 +78,9 @@ alter table public.appointments
 
 alter table public.appointments enable row level security;
 
+-- Remove a checagem antiga, que usava o fuso do banco e afetava registros históricos.
+alter table public.appointments drop constraint if exists appointments_requested_date_check;
+
 revoke all on table public.appointments from anon, authenticated;
 grant select, insert on table public.appointments to authenticated;
 grant update (status) on table public.appointments to authenticated;
@@ -100,7 +103,17 @@ create policy "Clients can create their own appointment requests"
   with check (
     (select auth.uid()) = customer_id
     and status = 'requested'
-    and requested_date >= current_date
+    -- Valida novos pedidos no fuso do atendimento, sem restringir o histórico.
+    and requested_date <= (statement_timestamp() at time zone 'America/Sao_Paulo')::date + 7
+    and requested_date + requested_time > (statement_timestamp() at time zone 'America/Sao_Paulo')
+    and extract(isodow from requested_date) <> 6
+    and (
+      requested_time = time '07:00'
+      or (
+        extract(isodow from requested_date) = 7
+        and requested_time in (time '11:00', time '15:00')
+      )
+    )
   );
 
 drop policy if exists "Studio admins can update appointment status" on public.appointments;

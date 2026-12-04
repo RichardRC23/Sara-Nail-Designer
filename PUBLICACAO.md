@@ -1,5 +1,14 @@
 # Colocar o site da Sara no ar
 
+## Dados confirmados pela Sara
+
+- Empresa: Sara Nail Designer.
+- Email administrativo e para avisos: sara.ariane067@gmail.com. A permissão administrativa ainda precisa ser configurada no Supabase.
+- Endereço autorizado para divulgação: Rua Adherbal Monteiro, 504, Campo Grande, Rio de Janeiro — RJ.
+- Segunda a sexta às 07h. Domingo às 07h, 11h e 15h, no fuso America/Sao_Paulo.
+- Pedidos entre hoje (somente horários futuros) e 7 dias à frente, incluindo o sétimo dia. O formulário apresenta os horários permitidos e o banco valida cada novo pedido no horário de Brasília.
+- Preços mantidos. Regras de cancelamento, remarcação e atraso pendentes.
+
 Este projeto é um site estático. A preparação para publicação usa o Netlify conectado ao repositório GitHub `RichardRC23/Sara-Nail-Designer`; cada atualização enviada para `main` pode gerar uma nova publicação.
 
 ## 1. Atualizar o Supabase
@@ -12,9 +21,13 @@ Este projeto é um site estático. A preparação para publicação usa o Netlif
 
 Enquanto o site estava em testes, a confirmação de email foi desligada. Antes do lançamento:
 
-1. Em **Authentication → Sign In / Providers → Email**, ative **Confirm email**.
-2. Depois que o Netlify fornecer o endereço do site, em **Authentication → URL Configuration**, use esse endereço em **Site URL**.
-3. Inclua `https://SEU-ENDERECO.netlify.app/agendamento.html` em **Redirect URLs**. Substitua pelo endereço real do site.
+1. Escolha um provedor de envio e verifique o remetente conforme as instruções dele.
+2. Configure o [SMTP personalizado do Supabase](https://supabase.com/docs/guides/auth/auth-smtp) com o servidor, porta, usuário, credencial e endereço remetente. Guarde a credencial no painel. O SMTP padrão é restrito a endereços autorizados da equipe.
+3. Depois que o Netlify fornecer o endereço do site, em **Authentication → URL Configuration**, use esse endereço em **Site URL**.
+4. Inclua as duas URLs abaixo em **Redirect URLs**, usando o endereço real do site:
+   - `https://SEU-ENDERECO.netlify.app/agendamento.html`
+   - `https://SEU-ENDERECO.netlify.app/agendamento.html?recuperar=1`
+5. Em **Authentication → Sign In / Providers → Email**, ative **Confirm email** e teste o cadastro e a recuperação com uma conta externa à equipe do Supabase.
 
 Isso faz os links de confirmação e recuperação de senha retornarem à página correta. Faça um cadastro de teste e confirme que o link recebido abre o site publicado.
 
@@ -59,7 +72,7 @@ O site é preparado pelo `build.mjs`; só páginas, estilos, scripts de navegado
 - Envie um pedido usando um serviço e preço da lista atual.
 - Entre com a conta administrativa da Sara, atualize o pedido e confirme que o status aparece para a cliente ao atualizar a área dela.
 - Teste a troca de senha e o envio/ajuste de foto de perfil.
-- Confirme que a confirmação de email está ativa e que nenhuma página exibe um endereço de atendimento antes da Sara decidir a localização.
+- Confirme que a confirmação de email está ativa e que o endereço e os horários publicados correspondem aos dados autorizados pela Sara.
 
 ## 6. Ativar avisos de novos pedidos por email
 
@@ -91,4 +104,4 @@ A cliente entra ou cria uma conta, escolhe um serviço e preço, informa a data 
 
 A Sara entra com a conta administrativa para consultar nome, email, serviço, data, horário e observação. Ela confirma ou cancela o pedido no painel. A cliente vê o status atualizado na área de agendamentos. Depois de concluir a configuração da etapa 6, Sara também recebe um email quando chega um novo pedido; a confirmação ou cancelamento continuam sendo feitos no painel.
 
-Os preços continuam visíveis no site. Não há pagamento nem localização publicados. Assinaturas permanecem como área futura, sem cobrança ativa.
+Os preços continuam visíveis no site. O endereço autorizado está na página inicial. Não há pagamentos ativos. Assinaturas permanecem como área futura, sem cobrança ativa.
